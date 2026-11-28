@@ -39,10 +39,8 @@ function showStep(step) {
 const clampGoal = (n) => Math.min(10000, Math.max(1, Math.round(n) || 1));
 function setGoal(n) {
   goalEl.value = clampGoal(n);
-  document.querySelectorAll('.chip').forEach((c) => c.classList.toggle('on', Number(c.dataset.goal) === Number(goalEl.value)));
 }
 document.querySelectorAll('.step-btn').forEach((b) => b.addEventListener('click', () => setGoal(Number(goalEl.value) + Number(b.dataset.step))));
-document.querySelectorAll('.chip').forEach((c) => c.addEventListener('click', () => setGoal(Number(c.dataset.goal))));
 goalEl.addEventListener('change', () => setGoal(Number(goalEl.value)));
 
 // ---------- partners ----------

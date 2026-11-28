@@ -243,7 +243,7 @@ table.pledges { width: 100%; border-collapse: collapse; font-size: 15px; }
 }
 .modal-close:hover { color: var(--text); background: var(--accent-soft); }
 
-.goal-picker { display: flex; align-items: center; justify-content: center; gap: 14px; margin: 4px 0 12px; }
+.goal-picker { display: flex; align-items: center; justify-content: center; gap: 14px; margin: 4px 0 24px; }
 .goal-picker input {
   width: 150px; text-align: center; font-family: var(--display); font-weight: 700; font-size: 52px; line-height: 1.1;
   color: var(--accent); background: transparent; border: 0; border-bottom: 2px dashed var(--border); border-radius: 0; padding: 0 0 4px;
@@ -256,13 +256,6 @@ table.pledges { width: 100%; border-collapse: collapse; font-size: 15px; }
   color: var(--text); font-size: 22px; cursor: pointer; flex: none;
 }
 .step-btn:hover { border-color: var(--accent); color: var(--accent); }
-.chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 22px; }
-.chip {
-  font: inherit; font-size: 14px; font-weight: 500; color: var(--text); background: var(--bg);
-  border: 1px solid var(--border); border-radius: 999px; padding: 6px 12px; cursor: pointer;
-}
-.chip:hover { border-color: var(--accent); }
-.chip.on { background: var(--accent); border-color: var(--accent); color: #fff; }
 .m-field { display: block; font-weight: 600; margin-bottom: 16px; }
 .m-field > input, .m-field .partner-row input { margin-top: 6px; }
 .m-field .partner-row { margin-bottom: 6px; }
@@ -290,7 +283,6 @@ table.pledges { width: 100%; border-collapse: collapse; font-size: 15px; }
   .modal[open], .modal.closing, .modal[open]::backdrop, .check circle, .check path { animation: none; }
   .check circle, .check path { stroke-dashoffset: 0; }
 }
-@media (prefers-color-scheme: dark) { .chip.on { color: #1a1310; } }
 .modal .msg:empty { display: none; }
 @media (max-width: 560px) {
   .modal #m-submit { position: sticky; bottom: 0; box-shadow: 0 -14px 14px -2px var(--surface); }

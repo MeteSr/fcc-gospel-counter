@@ -1,0 +1,51 @@
+name: Fund cycles
+
+# Shows the deploy identity's ICP deposit address and balances, and optionally
+# converts ICP that you've sent there into cycles. No local dfx install needed.
+on:
+  workflow_dispatch:
+    inputs:
+      amount:
+        description: 'ICP to convert to cycles (0 = just show address and balances)'
+        required: true
+        default: '0'
+
+env:
+  DFX_TELEMETRY: 'off'
+  DFX_WARNING: -mainnet_plaintext_identity
+
+jobs:
+  fund:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dfinity/setup-dfx@e50c04f104ee4285ec010f10609483cf41e4d365
+
+      - name: Import deploy identity
+        env:
+          PEM: ${{ secrets.DFX_IDENTITY_PEM }}
+        run: |
+          if [ -z "$PEM" ]; then echo "::error::DFX_IDENTITY_PEM secret is not set"; exit 1; fi
+          printf '%s\n' "$PEM" > "$RUNNER_TEMP/identity.pem"
+          dfx identity import --storage-mode plaintext ci "$RUNNER_TEMP/identity.pem"
+          rm "$RUNNER_TEMP/identity.pem"
+          dfx identity use ci
+
+      - name: Show address and balances
+        run: |
+          {
+            echo "### Deploy identity"
+            echo "- Principal: \`$(dfx identity get-principal)\`"
+            echo "- **ICP deposit address (account ID):** \`$(dfx ledger account-id)\`"
+            echo "- ICP balance: $(dfx ledger balance --network ic)"
+            echo "- Cycles balance: $(dfx cycles balance --network ic)"
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Convert ICP to cycles
+        if: inputs.amount != '0'
+        env:
+          AMOUNT: ${{ inputs.amount }}
+        run: |
+          dfx cycles convert --amount "$AMOUNT" --network ic
+          echo "- Cycles balance after converting $AMOUNT ICP: $(dfx cycles balance --network ic)" | tee -a "$GITHUB_STEP_SUMMARY"

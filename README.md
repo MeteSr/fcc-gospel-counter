@@ -6,9 +6,27 @@ next year. A public live page shows the running community total.
 
 - **`/`**: pledge form (name, 1–5 partners, goal from 1 to 10,000)
 - **`/live.html`**: big live total and participant count. Good for a projector. It refreshes every 3 seconds.
+- **`/admin.html`**: admin page (Internet Identity sign-in). Search, edit, delete and add pledges,
+  download a CSV, and change the target year.
 
 Only the **total** and the **number of participants** are public. Names and
-partners can be read only by the canister's controllers (you).
+partners can be read only by the admin and the canister's controllers.
+
+### The admin page
+
+The **first person to sign in** at `/admin.html` and click *Make me the admin* becomes the
+only admin. After that, other sign-ins see "Not authorized". The admin can:
+
+- search, edit and delete pledges
+- **add pledges** (paper cards or a group's combined goal). Partners are optional, and goals can be up to 1,000,000.
+- download all pledges as a CSV (built in the browser; nothing is uploaded)
+- change the target year
+
+Your Internet Identity principal is specific to the site's address. If you later move to a
+custom domain, run **Actions → Admin → `reset-admin`** and claim it again from the new address.
+Use the same task if the wrong account ever claims it.
+
+For local development (no Internet Identity), open `admin.html?dev` to sign in with a throwaway key.
 
 ## Layout
 
@@ -109,6 +127,7 @@ From GitHub, no local dfx needed: **Actions → Admin → Run workflow**, then p
 | `remove-pledge` | pledge id | Deletes a spam or test entry (ids are in the export) |
 | `top-up` | trillions of cycles, e.g. `0.5` | Sends cycles from the deploy account to each canister |
 | `set-target-year` | e.g. `2028` | Starts a new year's count (older pledges are kept) |
+| `reset-admin` | none | Clears the admin-page admin so the next sign-in can claim it |
 
 **Before your first export**, add a repository secret `EXPORT_PASSWORD` (a strong passphrase).
 This repo is public, so anyone can read Actions logs and download artifacts. The

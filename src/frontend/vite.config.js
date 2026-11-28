@@ -16,6 +16,7 @@ export default defineConfig(({ mode }) => {
         input: {
           main: resolve(__dirname, 'index.html'),
           live: resolve(__dirname, 'live.html'),
+          admin: resolve(__dirname, 'admin.html'),
         },
       },
     },

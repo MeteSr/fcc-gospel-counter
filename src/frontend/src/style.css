@@ -112,3 +112,62 @@ input:focus { outline: 2px solid var(--accent); outline-offset: 1px; border-colo
 @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .3; } }
 @media (prefers-reduced-motion: reduce) { .dot { animation: none; } .big { transition: none; } }
 .cta-link { display: block; text-decoration: none; max-width: 280px; text-align: center; color: #fff; }
+
+/* ---------- Admin page ---------- */
+.admin { max-width: 1040px; margin: 0 auto; padding: 32px 16px 64px; }
+.admin-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 24px; }
+.admin h1 { font-size: clamp(26px, 4vw, 34px); }
+.gate { max-width: 520px; }
+.gate h2 { font-size: 24px; margin-bottom: 8px; }
+.gate p { color: var(--muted); margin: 0 0 18px; }
+.primary.narrow { width: auto; padding: 12px 20px; }
+.ghost {
+  font: inherit; font-weight: 600; font-size: 14px; color: var(--text); background: var(--surface);
+  border: 1px solid var(--border); border-radius: 10px; padding: 9px 14px; cursor: pointer; white-space: nowrap;
+}
+.ghost:hover { border-color: var(--accent); color: var(--accent); }
+.ghost:disabled { opacity: .5; cursor: default; }
+.ghost.danger:hover { border-color: var(--err); color: var(--err); }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 20px; }
+.stat { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; display: flex; flex-direction: column; }
+.stat-num { font-family: var(--display); font-size: clamp(24px, 4vw, 34px); font-weight: 700; font-variant-numeric: tabular-nums; }
+.stat-label { color: var(--muted); font-size: 14px; }
+.toolbar { display: flex; gap: 8px; flex-wrap: wrap; }
+.toolbar input[type=search] {
+  flex: 1 1 220px; font: inherit; color: var(--text); background: var(--surface);
+  border: 1px solid var(--border); border-radius: 10px; padding: 9px 12px;
+}
+.table-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow-x: auto; margin-top: 8px; }
+table.pledges { width: 100%; border-collapse: collapse; font-size: 15px; }
+.pledges th, .pledges td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+.pledges th { font-size: 13px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+.pledges tbody tr:last-child td { border-bottom: 0; }
+.pledges .num { text-align: right; font-variant-numeric: tabular-nums; }
+.pledges .muted { color: var(--muted); white-space: nowrap; }
+.pledges .actions { white-space: nowrap; text-align: right; }
+.pledges .actions .ghost { padding: 6px 10px; margin-left: 4px; }
+.pledges tr.editing { background: var(--accent-soft); }
+.pledges input { width: 100%; min-width: 90px; font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 6px 8px; }
+.pledges input.goal-edit { width: 90px; text-align: right; }
+.pledges .row-err { color: var(--err); font-size: 13px; padding-top: 4px; }
+.pledges .other-year { display: inline-block; font-size: 12px; color: var(--muted); border: 1px solid var(--border); border-radius: 6px; padding: 0 5px; margin-left: 6px; }
+.empty { text-align: center; color: var(--muted); padding: 32px; margin: 0; }
+.settings { margin-top: 20px; }
+.settings summary { cursor: pointer; font-weight: 600; }
+.settings .field { margin: 16px 0 0; }
+.inline { display: flex; gap: 8px; }
+.year-input { max-width: 120px; }
+.whoami { color: var(--muted); font-size: 12px; margin-top: 28px; word-break: break-all; }
+.msg.ok { color: var(--ok); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+@media (max-width: 640px) {
+  .stats { grid-template-columns: 1fr 1fr; }
+  .stats .stat:last-child { grid-column: span 2; }
+}
+.add-card { margin-bottom: 16px; }
+.add-card summary { cursor: pointer; font-weight: 600; }
+.add-card .hint { margin: 10px 0 12px; }
+.add-grid { display: grid; grid-template-columns: 2fr 2fr 1fr auto; gap: 10px; align-items: end; }
+.add-grid label { font-size: 14px; margin: 0; }
+.add-grid input { margin-top: 4px; }
+@media (max-width: 760px) { .add-grid { grid-template-columns: 1fr; } }

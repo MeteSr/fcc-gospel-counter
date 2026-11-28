@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>Gospel Goal Admin</title>
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+  <main class="admin">
+    <header class="admin-head">
+      <div>
+        <p class="eyebrow">Admin</p>
+        <h1>Gospel goal pledges</h1>
+      </div>
+      <button type="button" class="ghost" id="signout" hidden>Sign out</button>
+    </header>
+
+    <!-- Signed out -->
+    <section class="card gate" id="view-signin" hidden>
+      <h2>Sign in</h2>
+      <p>Sign in with Internet Identity to manage pledges.</p>
+      <button type="button" class="primary narrow" id="signin">Sign in with Internet Identity</button>
+      <p class="msg err" id="signin-msg" role="alert"></p>
+    </section>
+
+    <!-- Signed in, no admin yet -->
+    <section class="card gate" id="view-claim" hidden>
+      <h2>Become the admin</h2>
+      <p>No admin has been set up yet. If you claim it, <strong>only this sign-in</strong> will be able to see names and edit pledges.</p>
+      <button type="button" class="primary narrow" id="claim">Make me the admin</button>
+      <p class="msg err" id="claim-msg" role="alert"></p>
+    </section>
+
+    <!-- Signed in, someone else is admin -->
+    <section class="card gate" id="view-denied" hidden>
+      <h2>Not authorized</h2>
+      <p>This sign-in isn't the admin. If you were signed in with a different Internet Identity, sign out and try that one.</p>
+    </section>
+
+    <!-- Dashboard -->
+    <section id="view-dash" hidden>
+      <div class="stats">
+        <div class="stat"><span class="stat-num" id="s-total">–</span><span class="stat-label">total goal for <span data-year>2027</span></span></div>
+        <div class="stat"><span class="stat-num" id="s-people">–</span><span class="stat-label">pledges</span></div>
+        <div class="stat"><span class="stat-num" id="s-avg">–</span><span class="stat-label">average per pledge</span></div>
+      </div>
+
+      <details class="card add-card" id="add-card">
+        <summary>Add a pledge</summary>
+        <p class="hint">For paper cards, or a group's combined goal. Partners are optional here.</p>
+        <form id="add-form" class="add-grid" novalidate>
+          <label>Name <input id="add-name" type="text" maxlength="80" placeholder="e.g. Jane Doe or Youth group" required /></label>
+          <label>Partners <input id="add-partners" type="text" placeholder="Separate with ;" /></label>
+          <label>Goal <input id="add-goal" type="number" min="1" max="1000000" step="1" inputmode="numeric" required /></label>
+          <button type="submit" class="primary narrow" id="add-submit">Add to total</button>
+        </form>
+        <p class="msg" id="add-msg" role="status"></p>
+      </details>
+
+      <div class="toolbar">
+        <input type="search" id="search" placeholder="Search names or partners" aria-label="Search pledges" />
+        <button type="button" class="ghost" id="refresh">Refresh</button>
+        <button type="button" class="ghost" id="csv">Download CSV</button>
+      </div>
+      <p class="msg" id="dash-msg" role="status"></p>
+
+      <div class="table-wrap">
+        <table class="pledges">
+          <thead>
+            <tr><th>#</th><th>Name</th><th>Partners</th><th class="num">Goal</th><th>Submitted</th><th><span class="sr-only">Actions</span></th></tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+        <p class="empty" id="empty" hidden>No pledges yet.</p>
+      </div>
+
+      <details class="card settings">
+        <summary>Settings</summary>
+        <div class="field">
+          <label for="year">Target year</label>
+          <p class="hint">Changing this starts a fresh public count. Pledges from other years are kept and still listed here.</p>
+          <div class="inline">
+            <input id="year" type="number" min="2000" max="2099" class="year-input" />
+            <button type="button" class="ghost" id="save-year">Save year</button>
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <p class="whoami" id="whoami" hidden></p>
+  </main>
+  <script type="module" src="/src/admin.js"></script>
+</body>
+</html>

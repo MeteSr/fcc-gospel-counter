@@ -16,6 +16,11 @@ let actor;
 let pledges = [];
 let stats = null;
 let editingId = null;
+let lastUpdated = null; // backend's change marker; when it moves, reload
+let pendingReload = false; // a change arrived while a row was being edited
+let knownIds = null;
+const freshIds = new Set(); // recently arrived pledges, briefly highlighted
+const POLL_MS = 5000;
 
 function devIdentity() {
   let json;
@@ -78,10 +83,48 @@ $('claim').addEventListener('click', async () => {
 async function openDashboard() {
   show('view-dash');
   await load();
+  schedulePoll();
+}
+
+// ---------- Auto-refresh ----------
+// Poll the cheap getStats query; reload the list only when lastUpdated changes.
+let pollTimer;
+function schedulePoll() {
+  clearTimeout(pollTimer);
+  if (document.visibilityState === 'visible') pollTimer = setTimeout(poll, POLL_MS);
+}
+async function poll() {
+  try {
+    const s = await actor.getStats();
+    setLive(true);
+    if (s.lastUpdated !== lastUpdated) {
+      if (editingId !== null) {
+        pendingReload = true;
+        setMsg('dash-msg', 'New changes arrived. The list will update when you save or cancel.');
+      } else {
+        await load();
+      }
+    }
+  } catch (e) {
+    console.error(e);
+    setLive(false);
+  }
+  schedulePoll();
+}
+document.addEventListener('visibilitychange', () => {
+  if ($('view-dash').hidden) return;
+  if (document.visibilityState === 'visible') poll(); else clearTimeout(pollTimer);
+});
+function setLive(ok) {
+  $('live-dot').classList.toggle('off', !ok);
+  $('live-text').textContent = ok ? 'Live' : 'Reconnecting…';
+}
+function flushPending() {
+  if (pendingReload) { pendingReload = false; load(); }
 }
 
 async function load() {
-  setMsg('dash-msg', 'Loading…');
+  if (knownIds === null) setMsg('dash-msg', 'Loading…');
   try {
     const [list, s] = await Promise.all([actor.listPledges(), actor.getStats()]);
     pledges = list
@@ -94,10 +137,21 @@ async function load() {
         createdAt: new Date(Number(p.createdAt / 1_000_000n)),
       }))
       .sort((a, b) => b.id - a.id);
+    if (knownIds !== null) {
+      for (const p of pledges) {
+        if (!knownIds.has(p.id)) {
+          freshIds.add(p.id);
+          setTimeout(() => freshIds.delete(p.id), 6000);
+        }
+      }
+    }
+    knownIds = new Set(pledges.map((p) => p.id));
+    lastUpdated = s.lastUpdated;
+    pendingReload = false;
     stats = { year: Number(s.year), total: Number(s.total), participants: Number(s.participants) };
     setYear(stats.year);
-    $('year').value = stats.year;
-    setMsg('dash-msg', '');
+    if (document.activeElement !== $('year')) $('year').value = stats.year;
+    if (/^(Loading|New changes)/.test($('dash-msg').textContent)) setMsg('dash-msg', '');
     render();
   } catch (e) {
     console.error(e);
@@ -133,7 +187,7 @@ function render() {
 
 function viewRow(p) {
   const yearTag = p.year !== stats.year ? `<span class="other-year" title="Not counted in the current total">${p.year}</span>` : '';
-  return `<tr data-id="${p.id}">
+  return `<tr data-id="${p.id}"${freshIds.has(p.id) ? ' class="fresh"' : ''}>
     <td class="muted c-id">${p.id}</td>
     <td class="c-name">${esc(p.name)}</td>
     <td class="c-partners" data-label="Partners">${p.partners.length ? esc(p.partners.join(', ')) : '<span class="muted">—</span>'}</td>
@@ -171,7 +225,7 @@ $('rows').addEventListener('click', async (e) => {
   const act = btn.dataset.act;
 
   if (act === 'edit') { editingId = id; render(); }
-  if (act === 'cancel') { editingId = null; render(); }
+  if (act === 'cancel') { editingId = null; render(); flushPending(); }
   if (act === 'save') await save(tr, p);
   if (act === 'delete') {
     if (!confirm(`Delete the pledge from ${p.name} (goal ${fmt(p.goal)})? This can't be undone.`)) return;

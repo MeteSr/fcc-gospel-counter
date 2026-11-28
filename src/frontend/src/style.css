@@ -287,3 +287,8 @@ table.pledges { width: 100%; border-collapse: collapse; font-size: 15px; }
 @media (max-width: 560px) {
   .modal #m-submit { position: sticky; bottom: 0; box-shadow: 0 -14px 14px -2px var(--surface); }
 }
+.live-pill { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); padding: 0 4px; }
+.pledges tr.fresh td { animation: fresh 6s ease-out; }
+@keyframes fresh { 0%, 30% { background: var(--accent-soft); } 100% { background: transparent; } }
+@media (max-width: 700px) { .pledges tr.fresh { animation: fresh 6s ease-out; } .pledges tr.fresh td { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .pledges tr.fresh td, .pledges tr.fresh { animation: none; } }

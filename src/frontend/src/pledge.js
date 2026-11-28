@@ -16,7 +16,7 @@ function addPartnerRow(focus = false) {
   const n = partnersEl.children.length + 1;
   const row = document.createElement('div');
   row.className = 'partner-row';
-  row.innerHTML = `<input type="text" maxlength="80" aria-label="Partner ${n} name" placeholder="Partner's name" />
+  row.innerHTML = `<input type="text" maxlength="80" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" aria-label="Partner ${n} name" placeholder="Partner's name" />
     <button type="button" class="icon-btn" aria-label="Remove partner">×</button>`;
   row.querySelector('button').addEventListener('click', () => {
     if (partnersEl.children.length > 1) row.remove();
@@ -48,8 +48,7 @@ async function refreshTicker() {
 addBtn.addEventListener('click', () => addPartnerRow(true));
 form.addEventListener('input', () => { msg.textContent = ''; msg.className = 'msg'; });
 
-form.addEventListener('submit', async (e) => {
-  e.preventDefault();
+async function submit() {
   msg.textContent = '';
   msg.className = 'msg';
 
@@ -79,10 +78,20 @@ form.addEventListener('submit', async (e) => {
     submitBtn.disabled = false;
     submitBtn.textContent = 'Add my goal';
   }
+}
+
+submitBtn.addEventListener('click', submit);
+// Enter in any field submits, like a normal form.
+form.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && e.target.tagName === 'INPUT' && !submitBtn.disabled) {
+    e.preventDefault();
+    submit();
+  }
 });
 
 document.getElementById('again').addEventListener('click', () => {
-  form.reset();
+  nameInput.value = '';
+  goalInput.value = '';
   partnersEl.innerHTML = '';
   addPartnerRow();
   thanks.hidden = true;

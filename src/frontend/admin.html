@@ -50,17 +50,17 @@
       <details class="card add-card" id="add-card">
         <summary>Add a pledge</summary>
         <p class="hint">For paper cards, or a group's combined goal. Partners are optional here.</p>
-        <form id="add-form" class="add-grid" novalidate>
-          <label>Name <input id="add-name" type="text" maxlength="80" placeholder="e.g. Jane Doe or Youth group" required /></label>
-          <label>Partners <input id="add-partners" type="text" placeholder="Separate with ;" /></label>
-          <label>Goal <input id="add-goal" type="number" min="1" max="1000000" step="1" inputmode="numeric" required /></label>
-          <button type="submit" class="primary narrow" id="add-submit">Add to total</button>
-        </form>
+        <div id="add-form" class="add-grid" role="form" aria-label="Add a pledge">
+          <label>Name <input id="add-name" type="text" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" maxlength="80" placeholder="e.g. Jane Doe or Youth group" required /></label>
+          <label>Partners <input id="add-partners" type="text" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" placeholder="Separate with ;" /></label>
+          <label>Goal <input id="add-goal" type="number" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" min="1" max="1000000" step="1" inputmode="numeric" required /></label>
+          <button type="button" class="primary narrow" id="add-submit">Add to total</button>
+        </div>
         <p class="msg" id="add-msg" role="status"></p>
       </details>
 
       <div class="toolbar">
-        <input type="search" id="search" placeholder="Search names or partners" aria-label="Search pledges" />
+        <input type="search" id="search" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" placeholder="Search names or partners" aria-label="Search pledges" />
         <button type="button" class="ghost" id="refresh">Refresh</button>
         <button type="button" class="ghost" id="csv">Download CSV</button>
       </div>
@@ -82,7 +82,7 @@
           <label for="year">Target year</label>
           <p class="hint">Changing this starts a fresh public count. Pledges from other years are kept and still listed here.</p>
           <div class="inline">
-            <input id="year" type="number" min="2000" max="2099" class="year-input" />
+            <input id="year" type="number" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" min="2000" max="2099" class="year-input" />
             <button type="button" class="ghost" id="save-year">Save year</button>
           </div>
         </div>

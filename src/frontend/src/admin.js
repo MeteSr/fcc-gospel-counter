@@ -149,9 +149,9 @@ function viewRow(p) {
 function editRow(p) {
   return `<tr data-id="${p.id}" class="editing">
     <td class="muted c-id">${p.id}</td>
-    <td class="c-name" data-label="Name"><input name="name" maxlength="80" value="${esc(p.name)}" aria-label="Name" /></td>
-    <td class="c-partners" data-label="Partners"><input name="partners" value="${esc(p.partners.join('; '))}" aria-label="Partners, separated by semicolons" placeholder="Separate with ;" /></td>
-    <td class="num c-goal" data-label="Goal"><input name="goal" class="goal-edit" type="number" min="1" max="1000000" value="${p.goal}" aria-label="Goal" /></td>
+    <td class="c-name" data-label="Name"><input name="pledge-name" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" maxlength="80" value="${esc(p.name)}" aria-label="Name" /></td>
+    <td class="c-partners" data-label="Partners"><input name="pledge-partners" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" value="${esc(p.partners.join('; '))}" aria-label="Partners, separated by semicolons" placeholder="Separate with ;" /></td>
+    <td class="num c-goal" data-label="Goal"><input name="pledge-goal" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" class="goal-edit" type="number" min="1" max="1000000" value="${p.goal}" aria-label="Goal" /></td>
     <td class="muted c-date">${dateFmt.format(p.createdAt)}<div class="row-err" role="alert"></div></td>
     <td class="actions">
       <button type="button" class="ghost" data-act="save">Save</button>
@@ -195,9 +195,9 @@ $('rows').addEventListener('keydown', (e) => {
 });
 
 async function save(tr, p) {
-  const name = tr.querySelector('[name=name]').value;
-  const partners = splitPartners(tr.querySelector('[name=partners]').value);
-  const goal = Number(tr.querySelector('[name=goal]').value);
+  const name = tr.querySelector('[name=pledge-name]').value;
+  const partners = splitPartners(tr.querySelector('[name=pledge-partners]').value);
+  const goal = Number(tr.querySelector('[name=pledge-goal]').value);
   const errEl = tr.querySelector('.row-err');
   if (!Number.isInteger(goal) || goal < 1) { errEl.textContent = 'Goal must be a whole number of at least 1.'; return; }
   tr.querySelectorAll('button, input').forEach((el) => (el.disabled = true));
@@ -213,8 +213,7 @@ async function save(tr, p) {
   }
 }
 
-$('add-form').addEventListener('submit', async (e) => {
-  e.preventDefault();
+async function addPledge() {
   const name = $('add-name').value.trim();
   const goal = Number($('add-goal').value);
   if (!name) return setMsg('add-msg', 'Please enter a name.', 'err');
@@ -223,7 +222,7 @@ $('add-form').addEventListener('submit', async (e) => {
   try {
     const r = await actor.adminAddPledge(name, splitPartners($('add-partners').value), BigInt(goal));
     if ('err' in r) throw new Error(r.err);
-    $('add-form').reset();
+    ['add-name', 'add-partners', 'add-goal'].forEach((id) => ($(id).value = ''));
     setMsg('add-msg', `Added ${fmt(goal)} for ${name}.`, 'ok');
     await load();
     $('add-name').focus();
@@ -231,6 +230,13 @@ $('add-form').addEventListener('submit', async (e) => {
     setMsg('add-msg', err.message, 'err');
   } finally {
     $('add-submit').disabled = false;
+  }
+}
+$('add-submit').addEventListener('click', addPledge);
+$('add-form').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && e.target.tagName === 'INPUT' && !$('add-submit').disabled) {
+    e.preventDefault();
+    addPledge();
   }
 });
 

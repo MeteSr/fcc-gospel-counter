@@ -18,10 +18,10 @@
       <a href="/live.html">View live</a>
     </div>
 
-    <form id="pledge" class="card" novalidate>
+    <div id="pledge" class="card" role="form" aria-label="Your evangelism goal">
       <div class="field">
         <label for="name">Your name</label>
-        <input id="name" name="name" type="text" maxlength="80" autocomplete="name" required />
+        <input id="name" type="text" maxlength="80" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" required />
       </div>
 
       <div class="field">
@@ -33,12 +33,12 @@
 
       <div class="field">
         <label for="goal">Gospel presentations in <span data-year>2027</span></label>
-        <input id="goal" name="goal" type="number" class="goal-input" min="1" max="10000" step="1" inputmode="numeric" required />
+        <input id="goal" type="number" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" class="goal-input" min="1" max="10000" step="1" inputmode="numeric" required />
       </div>
 
-      <button type="submit" class="primary" id="submit">Add my goal</button>
+      <button type="button" class="primary" id="submit">Add my goal</button>
       <p class="msg" id="msg" role="alert"></p>
-    </form>
+    </div>
 
     <section id="thanks" class="card thanks" hidden>
       <h2>Thank you!</h2>

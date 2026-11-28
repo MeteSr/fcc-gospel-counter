@@ -197,3 +197,20 @@ table.pledges { width: 100%; border-collapse: collapse; font-size: 15px; }
   .pledges tr.editing input.goal-edit { width: 100%; text-align: left; }
   .empty { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); }
 }
+
+/* Live page call-to-action */
+.cta-button {
+  display: inline-flex; align-items: center; gap: .55em;
+  font-family: var(--body); font-weight: 600; font-size: clamp(17px, 1.9vw, 24px);
+  color: #fff; background: var(--accent); text-decoration: none;
+  padding: .8em 1.6em; border-radius: 999px;
+  box-shadow: 0 6px 20px -6px color-mix(in srgb, var(--accent) 70%, transparent), 0 2px 4px rgba(0, 0, 0, .08);
+  transition: transform .15s ease, box-shadow .15s ease, background-color .15s ease;
+}
+.cta-button:hover { background: var(--accent-strong); transform: translateY(-2px); box-shadow: 0 10px 26px -8px color-mix(in srgb, var(--accent) 80%, transparent), 0 3px 6px rgba(0, 0, 0, .1); }
+.cta-button:active { transform: translateY(0); }
+.cta-button:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.cta-button .arrow { display: inline-block; transition: transform .15s ease; }
+.cta-button:hover .arrow { transform: translateX(4px); }
+@media (prefers-color-scheme: dark) { .cta-button { color: #1a1310; } }
+@media (prefers-reduced-motion: reduce) { .cta-button, .cta-button .arrow { transition: none; } .cta-button:hover, .cta-button:hover .arrow { transform: none; } }

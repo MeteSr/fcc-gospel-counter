@@ -22,7 +22,7 @@ test/backend.test.mjs    End-to-end tests against PocketIC (local replica)
 
 - [dfx](https://internetcomputer.org/docs/building-apps/getting-started/install)
 - Node.js 20+
-- [mops](https://mops.one) (`npm i -g ic-mops`) for the Motoko `core` library
+- [mops](https://mops.one) (`npm i -g ic-mops`) for the Motoko `core` library and pinned compiler
 
 ## Run locally
 
@@ -30,31 +30,73 @@ test/backend.test.mjs    End-to-end tests against PocketIC (local replica)
 npm install
 mops install
 dfx start --background --clean
-dfx deploy
+npm run deploy:local
 ```
+
+> `npm run deploy:local` is `dfx deploy` using the moc version pinned in
+> `mops.toml`. dfx's bundled compiler is too old for the `core` library.
 
 dfx prints the frontend URL (`http://<frontend-id>.localhost:4943/`). Add
 `live.html` to the URL for the live page.
 
-For frontend hot-reload after one `dfx deploy`, run `npm run dev` and open http://localhost:5173.
+For frontend hot-reload after one deploy, run `npm run dev` and open http://localhost:5173.
 
 ## Tests
 
 ```bash
-dfx build backend
+npm run deploy:local   # builds .dfx/local/canisters/backend/backend.wasm
 npm test
 ```
 
-## Deploy to mainnet
+## Deploy from GitHub
 
-You need cycles on your identity (see `dfx cycles balance`).
+`.github/workflows/ci-deploy.yml` runs on every push and pull request:
+
+1. **test**: deploys both canisters to a local replica on the runner and runs the PocketIC tests.
+2. **deploy** (pushes to `main` only, or *Run workflow* by hand): deploys to the
+   Internet Computer, then commits `canister_ids.json` back to the repo after the first
+   deploy so later deploys update the same canisters.
+
+### One-time setup
+
+1. **Create a deploy identity** on your computer, and give it cycles:
+
+   ```bash
+   dfx identity new gh-deploy --storage-mode plaintext
+   dfx identity use gh-deploy
+   dfx identity get-principal          # note this
+   dfx ledger account-id               # send a little ICP here (~0.5 ICP is plenty to start)
+   dfx cycles convert --amount 0.5 --network ic
+   dfx cycles balance --network ic     # need roughly 3T+ cycles to create both canisters
+   ```
+
+2. **Add the identity to GitHub**: Settings → Secrets and variables → Actions →
+   *New repository secret*, named `DFX_IDENTITY_PEM`. Paste the output of:
+
+   ```bash
+   dfx identity export gh-deploy
+   ```
+
+3. **(Recommended) Make yourself an admin.** The deploy identity owns the canisters,
+   so only it can read names. To use your own identity for the admin commands below, add a
+   repository *variable* (not secret) `ADMIN_PRINCIPALS` with your principal
+   (`dfx identity use default && dfx identity get-principal`). Separate several with spaces.
+
+4. **(Optional) Require approval for deploys.** Under Settings → Environments →
+   `production`, add yourself as a required reviewer.
+
+Push to `main` (or open *Actions → CI & Deploy → Run workflow*). The run summary shows
+your URLs: `https://<frontend-id>.icp0.io/` and `.../live.html`.
+
+Watch the cycles balance now and then. A small app like this uses very little, but
+canisters stop when they run out. Top up with `dfx cycles top-up <canister-id> 1T --network ic`.
+
+### Deploying by hand instead
 
 ```bash
-dfx deploy --network ic
+npm run deploy:ic
+git add canister_ids.json && git commit -m "Record canister IDs" && git push
 ```
-
-Your public pages will be at `https://<frontend-canister-id>.icp0.io/` and
-`https://<frontend-canister-id>.icp0.io/live.html`.
 
 ## Admin tasks (controllers only)
 

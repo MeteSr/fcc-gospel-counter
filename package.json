@@ -7,7 +7,9 @@
   "scripts": {
     "build": "npm run build --workspace frontend",
     "dev": "npm run dev --workspace frontend",
-    "test": "node --test test/*.test.mjs"
+    "test": "node --test test/*.test.mjs",
+    "deploy:local": "DFX_MOC_PATH=\"$(mops toolchain bin moc)\" dfx deploy",
+    "deploy:ic": "DFX_MOC_PATH=\"$(mops toolchain bin moc)\" dfx deploy --network ic"
   },
   "devDependencies": {
     "@dfinity/pic": "^0.25.0",

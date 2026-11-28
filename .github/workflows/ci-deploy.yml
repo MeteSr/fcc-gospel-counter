@@ -1,0 +1,145 @@
+name: CI & Deploy
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  DFX_TELEMETRY: 'off'
+
+jobs:
+  test:
+    name: Build & test (local replica)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dfx (version from dfx.json)
+        uses: dfinity/setup-dfx@e50c04f104ee4285ec010f10609483cf41e4d365
+
+      - name: Install mops
+        uses: ZenVoich/setup-mops@v1
+
+      - name: Install dependencies
+        run: |
+          npm ci
+          mops install
+          echo "DFX_MOC_PATH=$(mops toolchain bin moc)" >> "$GITHUB_ENV"
+
+      - name: Deploy to a local replica
+        run: |
+          dfx start --background --clean
+          dfx deploy --yes
+          dfx canister call backend getStats
+
+      - name: Backend tests (PocketIC)
+        run: npm test
+
+  deploy:
+    name: Deploy to Internet Computer
+    needs: test
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: ${{ steps.urls.outputs.live }}
+    permissions:
+      contents: write # to commit canister_ids.json after the first deploy
+    concurrency:
+      group: deploy-ic
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check for deploy identity
+        id: guard
+        env:
+          PEM: ${{ secrets.DFX_IDENTITY_PEM }}
+        run: |
+          if [ -z "$PEM" ]; then
+            echo "::warning::DFX_IDENTITY_PEM secret is not set; skipping mainnet deploy. See README > Deploy from GitHub."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/setup-node@v4
+        if: steps.guard.outputs.ready == 'true'
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: dfinity/setup-dfx@e50c04f104ee4285ec010f10609483cf41e4d365
+        if: steps.guard.outputs.ready == 'true'
+
+      - uses: ZenVoich/setup-mops@v1
+        if: steps.guard.outputs.ready == 'true'
+
+      - name: Install dependencies
+        if: steps.guard.outputs.ready == 'true'
+        run: |
+          npm ci
+          mops install
+          echo "DFX_MOC_PATH=$(mops toolchain bin moc)" >> "$GITHUB_ENV"
+
+      - name: Import deploy identity
+        if: steps.guard.outputs.ready == 'true'
+        env:
+          PEM: ${{ secrets.DFX_IDENTITY_PEM }}
+        run: |
+          printf '%s\n' "$PEM" > "$RUNNER_TEMP/identity.pem"
+          dfx identity import --storage-mode plaintext ci "$RUNNER_TEMP/identity.pem"
+          rm "$RUNNER_TEMP/identity.pem"
+          dfx identity use ci
+          echo "Deploying as $(dfx identity get-principal)"
+          echo "Cycles balance: $(dfx cycles balance --network ic)"
+
+      - name: Deploy
+        if: steps.guard.outputs.ready == 'true'
+        env:
+          # dfx refuses plaintext identities on mainnet unless this warning is disabled.
+          DFX_WARNING: -mainnet_plaintext_identity
+        run: dfx deploy --network ic --yes
+
+      - name: Add admin controllers
+        if: steps.guard.outputs.ready == 'true' && vars.ADMIN_PRINCIPALS != ''
+        env:
+          DFX_WARNING: -mainnet_plaintext_identity
+        run: |
+          args=""
+          for p in ${{ vars.ADMIN_PRINCIPALS }}; do args="$args --add-controller $p"; done
+          dfx canister update-settings --all --network ic $args
+
+      - name: Save canister IDs
+        if: steps.guard.outputs.ready == 'true'
+        run: |
+          if [ -n "$(git status --porcelain canister_ids.json)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add canister_ids.json
+            git commit -m "Record mainnet canister IDs [skip ci]"
+            git push
+          fi
+
+      - name: Print URLs
+        id: urls
+        if: steps.guard.outputs.ready == 'true'
+        run: |
+          FE=$(dfx canister id frontend --network ic)
+          echo "live=https://$FE.icp0.io/live.html" >> "$GITHUB_OUTPUT"
+          {
+            echo "### Deployed :rocket:"
+            echo "- Pledge form: https://$FE.icp0.io/"
+            echo "- Live total: https://$FE.icp0.io/live.html"
+          } >> "$GITHUB_STEP_SUMMARY"

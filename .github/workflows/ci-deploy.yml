@@ -12,6 +12,8 @@ concurrency:
 
 env:
   DFX_TELEMETRY: 'off'
+  # dfx refuses plaintext identities on mainnet unless this warning is disabled.
+  DFX_WARNING: -mainnet_plaintext_identity
 
 jobs:
   test:
@@ -107,9 +109,6 @@ jobs:
 
       - name: Deploy
         if: steps.guard.outputs.ready == 'true'
-        env:
-          # dfx refuses plaintext identities on mainnet unless this warning is disabled.
-          DFX_WARNING: -mainnet_plaintext_identity
         # New canisters get 1T cycles each (dfx's default is ~3T). This only applies when
         # a canister is first created; later deploys just upgrade the existing ones.
         # Deployed one at a time because --with-cycles applies to a single canister.
@@ -119,8 +118,6 @@ jobs:
 
       - name: Add admin controllers
         if: steps.guard.outputs.ready == 'true' && vars.ADMIN_PRINCIPALS != ''
-        env:
-          DFX_WARNING: -mainnet_plaintext_identity
         run: |
           args=""
           for p in ${{ vars.ADMIN_PRINCIPALS }}; do args="$args --add-controller $p"; done

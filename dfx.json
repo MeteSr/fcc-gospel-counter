@@ -1,0 +1,19 @@
+{
+  "canisters": {
+    "backend": {
+      "type": "motoko",
+      "main": "src/backend/main.mo"
+    },
+    "frontend": {
+      "type": "assets",
+      "dependencies": ["backend"],
+      "source": ["src/frontend/dist"],
+      "workspace": "frontend"
+    }
+  },
+  "defaults": {
+    "build": { "packtool": "mops sources" }
+  },
+  "output_env_file": ".env",
+  "version": 1
+}

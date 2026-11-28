@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Gospel Goal Pledge</title>
+  <meta name="description" content="Share your gospel presentation goal for next year and join the community count." />
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+  <main class="page">
+    <p class="eyebrow">Evangelism goals <span data-year>2027</span></p>
+    <h1>How many times will you share the gospel next year?</h1>
+    <p class="lede">Add your name, the people who'll keep you accountable, and your goal for <span data-year>2027</span>. Your goal is added to the community total. Only the total is shown publicly.</p>
+
+    <div class="ticker" aria-live="polite">
+      <div><strong id="ticker-total">–</strong> <span>gospel presentations pledged so far</span></div>
+      <a href="/live.html">View live</a>
+    </div>
+
+    <form id="pledge" class="card" novalidate>
+      <div class="field">
+        <label for="name">Your name</label>
+        <input id="name" name="name" type="text" maxlength="80" autocomplete="name" required />
+      </div>
+
+      <div class="field">
+        <span class="label" id="partners-label">Accountability partner(s)</span>
+        <p class="hint">Who will check in with you through the year? Add up to 5.</p>
+        <div id="partners" role="group" aria-labelledby="partners-label"></div>
+        <button type="button" id="add-partner" class="link-btn">+ Add another partner</button>
+      </div>
+
+      <div class="field">
+        <label for="goal">Gospel presentations in <span data-year>2027</span></label>
+        <input id="goal" name="goal" type="number" class="goal-input" min="1" max="10000" step="1" inputmode="numeric" required />
+      </div>
+
+      <button type="submit" class="primary" id="submit">Add my goal</button>
+      <p class="msg" id="msg" role="alert"></p>
+    </form>
+
+    <section id="thanks" class="card thanks" hidden>
+      <h2>Thank you!</h2>
+      <p>Your goal of <strong id="thanks-goal"></strong> has been added. The community total is now <strong id="thanks-total"></strong>.</p>
+      <div class="actions">
+        <a class="primary cta-link" href="/live.html">See the live total</a>
+        <button type="button" class="link-btn" id="again">Add someone else's goal</button>
+      </div>
+    </section>
+  </main>
+  <script type="module" src="/src/pledge.js"></script>
+</body>
+</html>

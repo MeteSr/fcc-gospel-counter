@@ -98,18 +98,29 @@ npm run deploy:ic
 git add canister_ids.json && git commit -m "Record canister IDs" && git push
 ```
 
-## Admin tasks (controllers only)
+## Admin tasks (repository owner only)
 
-```bash
-# Export every pledge (names, partners, goals)
-dfx canister call backend listPledges --network ic
+From GitHub, no local dfx needed: **Actions → Admin → Run workflow**, then pick a task.
 
-# Remove a spam/mistaken entry by id
-dfx canister call backend removePledge '(3)' --network ic
+| Task | Value | What it does |
+|---|---|---|
+| `status` | none | Totals, the canisters' cycle balances and memory, and the deploy account balance |
+| `export-pledges` | none | All pledges (names, partners, goals) as a CSV in a password-protected zip |
+| `remove-pledge` | pledge id | Deletes a spam or test entry (ids are in the export) |
+| `top-up` | trillions of cycles, e.g. `0.5` | Sends cycles from the deploy account to each canister |
+| `set-target-year` | e.g. `2028` | Starts a new year's count (older pledges are kept) |
 
-# Start a new year's count (old pledges are kept, but no longer counted)
-dfx canister call backend setTargetYear '(2028)' --network ic
-```
+**Before your first export**, add a repository secret `EXPORT_PASSWORD` (a strong passphrase).
+This repo is public, so anyone can read Actions logs and download artifacts. The
+export is therefore never printed: it is a zip encrypted with AES-256 using that password, and it is deleted after 1 day.
+Open it with [7-Zip](https://www.7-zip.org/) (the built-in Windows zip viewer can't open AES zips).
+
+The workflow refuses to run for anyone other than the repository owner. To buy more cycles,
+send ICP to the deploy account and run **Actions → Fund cycles** (amount `0` shows the
+deposit address and balances).
+
+With dfx installed (macOS/Linux/WSL), you can also call the canister directly, e.g.
+`dfx canister call backend listPledges --network ic` using the deploy identity.
 
 ## Notes
 

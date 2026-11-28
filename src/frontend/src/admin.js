@@ -124,7 +124,9 @@ function render() {
   const q = $('search').value.trim().toLowerCase();
   const rows = pledges.filter((p) => !q || p.name.toLowerCase().includes(q) || p.partners.some((x) => x.toLowerCase().includes(q)));
   $('empty').hidden = rows.length > 0;
-  $('empty').textContent = pledges.length ? 'No pledges match your search.' : 'No pledges yet.';
+  $('empty').textContent = pledges.length
+    ? 'No pledges match your search.'
+    : 'No pledges yet. Each submission will appear here with Edit and Delete buttons.';
   $('rows').innerHTML = rows.map((p) => (p.id === editingId ? editRow(p) : viewRow(p))).join('');
   if (editingId !== null) $('rows').querySelector('tr.editing input')?.focus();
 }
@@ -132,11 +134,11 @@ function render() {
 function viewRow(p) {
   const yearTag = p.year !== stats.year ? `<span class="other-year" title="Not counted in the current total">${p.year}</span>` : '';
   return `<tr data-id="${p.id}">
-    <td class="muted">${p.id}</td>
-    <td>${esc(p.name)}</td>
-    <td>${p.partners.length ? esc(p.partners.join(', ')) : '<span class="muted">—</span>'}</td>
-    <td class="num">${fmt(p.goal)}${yearTag}</td>
-    <td class="muted">${dateFmt.format(p.createdAt)}</td>
+    <td class="muted c-id">${p.id}</td>
+    <td class="c-name">${esc(p.name)}</td>
+    <td class="c-partners" data-label="Partners">${p.partners.length ? esc(p.partners.join(', ')) : '<span class="muted">—</span>'}</td>
+    <td class="num c-goal" data-label="Goal">${fmt(p.goal)}${yearTag}</td>
+    <td class="muted c-date">${dateFmt.format(p.createdAt)}</td>
     <td class="actions">
       <button type="button" class="ghost" data-act="edit" aria-label="Edit pledge ${p.id}">Edit</button>
       <button type="button" class="ghost danger" data-act="delete" aria-label="Delete pledge ${p.id}">Delete</button>
@@ -146,11 +148,11 @@ function viewRow(p) {
 
 function editRow(p) {
   return `<tr data-id="${p.id}" class="editing">
-    <td class="muted">${p.id}</td>
-    <td><input name="name" maxlength="80" value="${esc(p.name)}" aria-label="Name" /></td>
-    <td><input name="partners" value="${esc(p.partners.join('; '))}" aria-label="Partners, separated by semicolons" placeholder="Separate with ;" /></td>
-    <td class="num"><input name="goal" class="goal-edit" type="number" min="1" max="1000000" value="${p.goal}" aria-label="Goal" /></td>
-    <td class="muted">${dateFmt.format(p.createdAt)}<div class="row-err" role="alert"></div></td>
+    <td class="muted c-id">${p.id}</td>
+    <td class="c-name" data-label="Name"><input name="name" maxlength="80" value="${esc(p.name)}" aria-label="Name" /></td>
+    <td class="c-partners" data-label="Partners"><input name="partners" value="${esc(p.partners.join('; '))}" aria-label="Partners, separated by semicolons" placeholder="Separate with ;" /></td>
+    <td class="num c-goal" data-label="Goal"><input name="goal" class="goal-edit" type="number" min="1" max="1000000" value="${p.goal}" aria-label="Goal" /></td>
+    <td class="muted c-date">${dateFmt.format(p.createdAt)}<div class="row-err" role="alert"></div></td>
     <td class="actions">
       <button type="button" class="ghost" data-act="save">Save</button>
       <button type="button" class="ghost" data-act="cancel">Cancel</button>

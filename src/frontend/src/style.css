@@ -171,3 +171,29 @@ table.pledges { width: 100%; border-collapse: collapse; font-size: 15px; }
 .add-grid label { font-size: 14px; margin: 0; }
 .add-grid input { margin-top: 4px; }
 @media (max-width: 760px) { .add-grid { grid-template-columns: 1fr; } }
+
+/* Phones: show each pledge as a card so Edit/Delete are always visible. */
+@media (max-width: 700px) {
+  .table-wrap { background: transparent; border: 0; overflow: visible; }
+  .pledges thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .pledges, .pledges tbody { display: block; }
+  .pledges tr {
+    display: grid; grid-template-columns: 1fr auto; gap: 2px 12px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 14px; margin-bottom: 10px;
+  }
+  .pledges td { display: block; padding: 0; border: 0; }
+  .pledges .c-id { display: none; }
+  .pledges .c-name { grid-column: 1; font-weight: 600; font-size: 17px; }
+  .pledges .c-goal { grid-column: 2; grid-row: 1; font-family: var(--display); font-size: 22px; font-weight: 700; }
+  .pledges .c-partners, .pledges .c-date { grid-column: 1 / -1; }
+  .pledges .c-partners::before { content: 'Partners: '; color: var(--muted); }
+  .pledges .actions { grid-column: 1 / -1; text-align: left; display: flex; gap: 8px; margin-top: 10px; }
+  .pledges .actions .ghost { flex: 1; margin: 0; padding: 10px; font-size: 15px; }
+  /* Editing: stack labelled inputs */
+  .pledges tr.editing { grid-template-columns: 1fr; }
+  .pledges tr.editing .c-name, .pledges tr.editing .c-goal, .pledges tr.editing .c-partners { grid-column: 1; grid-row: auto; font: inherit; text-align: left; }
+  .pledges tr.editing td[data-label]::before { content: attr(data-label); display: block; font-size: 13px; color: var(--muted); margin: 6px 0 2px; }
+  .pledges tr.editing input.goal-edit { width: 100%; text-align: left; }
+  .empty { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); }
+}

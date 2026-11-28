@@ -15,7 +15,56 @@
     <p class="sub" id="participants">&nbsp;</p>
     <p class="cta"><a class="cta-button" href="/">Add your goal <span class="arrow" aria-hidden="true">→</span></a></p>
   </main>
+  <dialog class="modal" id="pledge-modal" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <button type="button" class="modal-close" data-close aria-label="Close">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+
+      <div class="modal-step" id="modal-form">
+        <p class="eyebrow">Evangelism goals <span data-year>2027</span></p>
+        <h2 id="modal-title">Add your goal</h2>
+        <p class="modal-lede">How many times will you share the gospel in <span data-year>2027</span>?</p>
+
+        <div class="goal-picker">
+          <button type="button" class="step-btn" data-step="-1" aria-label="Decrease goal">−</button>
+          <input id="m-goal" type="number" min="1" max="10000" step="1" inputmode="numeric" value="12" aria-label="Your goal" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" />
+          <button type="button" class="step-btn" data-step="1" aria-label="Increase goal">+</button>
+        </div>
+        <div class="chips" role="group" aria-label="Quick picks">
+          <button type="button" class="chip" data-goal="12">12 · monthly</button>
+          <button type="button" class="chip" data-goal="52">52 · weekly</button>
+          <button type="button" class="chip" data-goal="100">100</button>
+          <button type="button" class="chip" data-goal="365">365 · daily</button>
+        </div>
+
+        <label class="m-field">Your name
+          <input id="m-name" type="text" maxlength="80" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" />
+        </label>
+        <div class="m-field">
+          <span id="m-partners-label">Accountability partner(s)</span>
+          <div id="m-partners" role="group" aria-labelledby="m-partners-label"></div>
+          <button type="button" class="link-btn" id="m-add-partner">+ Add another partner</button>
+        </div>
+
+        <button type="button" class="primary" id="m-submit">Add my goal</button>
+        <p class="msg" id="m-msg" role="alert"></p>
+      </div>
+
+      <div class="modal-step success" id="modal-success" hidden>
+        <div class="check" aria-hidden="true">
+          <svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="24" /><path d="M15 27l7 7 15-15" /></svg>
+        </div>
+        <h2>Thank you, <span id="m-thanks-name"></span>!</h2>
+        <p class="modal-lede">Your goal of <strong id="m-thanks-goal"></strong> is now part of our total.</p>
+        <button type="button" class="primary" data-close>See the total</button>
+        <button type="button" class="link-btn" id="m-again">Add another person's goal</button>
+      </div>
+    </div>
+  </dialog>
+
   <div class="status"><span class="dot" id="dot"></span><span id="status">Connecting…</span></div>
   <script type="module" src="/src/live.js"></script>
+  <script type="module" src="/src/pledge-modal.js"></script>
 </body>
 </html>

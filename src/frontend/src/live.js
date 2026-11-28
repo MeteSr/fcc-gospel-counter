@@ -40,3 +40,6 @@ function schedule() {
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') refresh().then(schedule); else clearTimeout(timer); });
 refresh().then(schedule);
+
+// The pledge modal asks for an immediate refresh after a successful submission.
+window.addEventListener('pledge-added', () => refresh());

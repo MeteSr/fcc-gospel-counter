@@ -5,7 +5,7 @@ accountability partner(s), and how many gospel presentations they plan to make
 next year. A public live page shows the running community total.
 
 - **`/`**: pledge form (name, 1–5 partners, goal from 1 to 10,000)
-- **`/live.html`**: big live total and participant count. Good for a projector. It refreshes every 3 seconds.
+- **`/live.html`**: big live total and participant count. Good for a projector. It refreshes every 2.5 seconds.
 - **`/admin.html`**: admin page (Internet Identity sign-in). Search, edit, delete and add pledges,
   download a CSV, and change the target year.
 
@@ -144,7 +144,7 @@ With dfx installed (macOS/Linux/WSL), you can also call the canister directly, e
 ## Notes
 
 - **"Real time"**: ICP has no server push, so the live page polls the
-  `getStats` query every 3 s. Query calls are fast and cost nothing for the caller.
+  `getStats` query every 2.5 s. Query calls are fast and cost nothing for the caller.
 - **No login**: anyone can submit, which keeps it simple for a church or
   campus. The canister pays the small cycle cost of each submission. Abuse is limited by
   input caps, and you can delete entries with `removePledge`. If spam becomes a problem,

@@ -1,7 +1,7 @@
 import { getStats } from './api.js';
 import { animateNumber, setYear, fmt } from './common.js';
 
-const POLL_MS = 3000;
+const POLL_MS = 2500;
 const totalEl = document.getElementById('total');
 const partEl = document.getElementById('participants');
 const statusEl = document.getElementById('status');

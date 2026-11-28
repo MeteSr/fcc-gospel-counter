@@ -110,7 +110,12 @@ jobs:
         env:
           # dfx refuses plaintext identities on mainnet unless this warning is disabled.
           DFX_WARNING: -mainnet_plaintext_identity
-        run: dfx deploy --network ic --yes
+        # New canisters get 1T cycles each (dfx's default is ~3T). This only applies when
+        # a canister is first created; later deploys just upgrade the existing ones.
+        # Deployed one at a time because --with-cycles applies to a single canister.
+        run: |
+          dfx deploy backend --network ic --yes --with-cycles 1000000000000
+          dfx deploy frontend --network ic --yes --with-cycles 1000000000000
 
       - name: Add admin controllers
         if: steps.guard.outputs.ready == 'true' && vars.ADMIN_PRINCIPALS != ''

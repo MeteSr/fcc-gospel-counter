@@ -20,7 +20,7 @@ let lastUpdated = null; // backend's change marker; when it moves, reload
 let pendingReload = false; // a change arrived while a row was being edited
 let knownIds = null;
 const freshIds = new Set(); // recently arrived pledges, briefly highlighted
-const POLL_MS = 5000;
+const POLL_MS = 2500;
 
 function devIdentity() {
   let json;
